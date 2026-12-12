@@ -1,131 +1,210 @@
+
 # AI-Powered AWS EC2 Management Agent
 
-An AI-powered AWS EC2 management agent that allows users to manage EC2 instances using natural-language instructions.
+An AI-powered AWS EC2 management agent that allows users to manage Amazon EC2 instances using natural-language instructions.
 
 ## Project Overview
 
-This project combines a Large Language Model (LLM), Python, and AWS Boto3 to translate natural-language requests into AWS EC2 operations.
+This project integrates a Large Language Model (LLM), Python, and AWS Boto3 to translate natural-language requests into AWS EC2 operations.
 
-For example:
+Instead of manually navigating the AWS Management Console or remembering CLI commands, users can interact with AWS through simple instructions.
+
+**Example request:**
 
 "Create one Ubuntu EC2 instance"
 
-The AI interprets the request, selects the appropriate Python function, and asks the user for confirmation before executing the AWS operation.
+The AI interprets the request, selects the appropriate Python function, and requests user confirmation before executing the operation through AWS Boto3.
 
 ## Architecture
 
-User Request
-    |
-    v
-Python AI Agent
-    |
-    v
-Groq LLM
-    |
-    v
-Tool / Function Calling
-    |
-    v
-Python EC2 Manager
-    |
-    v
-AWS Boto3
-    |
-    v
-Amazon EC2
+```text
+             User Request
+                  |
+                  v
+             Python Agent
+                  |
+                  v
+               Groq LLM
+                  |
+                  v
+          Function / Tool Calling
+                  |
+                  v
+           Python EC2 Manager
+                  |
+                  v
+              AWS Boto3
+                  |
+                  v
+             Amazon EC2
+                  |
+                  v
+            Operation Result
+                  |
+                  v
+             Groq LLM
+                  |
+                  v
+           User Response
+```
 
 ## Features
 
 - Natural-language interaction with AWS EC2.
-- List EC2 instances.
+- List existing EC2 instances.
 - Start existing EC2 instances.
 - Stop existing EC2 instances.
 - Create an Ubuntu EC2 instance.
-- User confirmation before executing operations.
+- LLM-powered function calling.
+- User confirmation before executing supported operations.
 - Basic duplicate-instance protection.
-- AWS error handling.
+- AWS operation error handling.
 
 ## Technologies Used
 
-- Python
-- Groq API
-- LLM Function Calling
-- AWS Boto3
-- Amazon EC2
-- AWS CLI
-- PowerShell
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Groq API | LLM integration |
+| LLM Function Calling | Interpreting requests and selecting tools |
+| AWS Boto3 | AWS service interaction |
+| Amazon EC2 | Virtual server management |
+| AWS CLI | AWS configuration and verification |
+| PowerShell | Development environment |
 
 ## Project Structure
 
-    ai-ec2-agent/
-    |
-    |-- agent.py
-    |-- aws_connection.py
-    |-- ec2_manager.py
-    |-- llm_client.py
-    |-- requirements.txt
-    |-- .gitignore
-    |-- README.md
+```text
+ai-ec2-agent/
+│
+├── agent.py
+├── aws_connection.py
+├── ec2_manager.py
+├── llm_client.py
+├── dryrun.json
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+## How It Works
+
+1. The user enters a natural-language request.
+2. The Groq LLM interprets the request.
+3. The LLM selects an appropriate function using tool calling.
+4. The Python agent validates the requested operation.
+5. The user is asked to confirm supported EC2 operations.
+6. Python executes the selected function using AWS Boto3.
+7. AWS returns the operation result.
+8. The agent presents the result to the user.
+
+**Important:** The LLM does not directly access AWS. Python and Boto3 execute the actual AWS operations.
 
 ## Prerequisites
 
-- Python 3
-- AWS account or AWS learning playground
-- AWS CLI
-- Groq API key
-- AWS credentials with the required EC2 permissions
+- Python 3 installed.
+- AWS account or AWS learning playground.
+- AWS CLI installed and configured.
+- Groq API key.
+- AWS credentials with the required EC2 permissions.
 
-## Setup Instructions
+## Installation and Setup
 
 ### 1. Clone the repository
 
-    git clone <YOUR_GITHUB_REPOSITORY_URL>
-    cd ai-ec2-agent
+```bash
+git clone https://github.com/vamshivallepu/ai-ec2-agent.git
+cd ai-ec2-agent
+```
 
 ### 2. Create a virtual environment
 
-    py -m venv venv
+```powershell
+py -m venv venv
+```
 
-### 3. Activate the environment
+### 3. Activate the virtual environment
 
-On Windows PowerShell:
-
-    .\venv\Scripts\Activate.ps1
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
 ### 4. Install dependencies
 
-    pip install -r requirements.txt
+```powershell
+pip install -r requirements.txt
+```
 
-### 5. Configure credentials
+### 5. Configure AWS credentials
 
-Configure AWS credentials using your environment or AWS CLI profile.
+Configure your AWS credentials using AWS CLI or environment variables.
 
-Set your Groq API key in PowerShell:
+For PowerShell:
 
-    $env:GROQ_API_KEY = "YOUR_GROQ_API_KEY"
+```powershell
+$env:AWS_ACCESS_KEY_ID="YOUR_AWS_ACCESS_KEY"
+$env:AWS_SECRET_ACCESS_KEY="YOUR_AWS_SECRET_KEY"
+$env:AWS_DEFAULT_REGION="us-east-1"
+```
 
-Never commit API keys, AWS credentials, or private SSH keys to GitHub.
+If your AWS environment provides a session token, configure that as well:
 
-### 6. Run the agent
+```powershell
+$env:AWS_SESSION_TOKEN="YOUR_SESSION_TOKEN"
+```
 
-    py agent.py
+### 6. Configure the Groq API key
 
-Enter a natural-language request when prompted.
+```powershell
+$env:GROQ_API_KEY="YOUR_GROQ_API_KEY"
+```
 
-## Security
+Never hardcode or upload actual AWS credentials, API keys, or session tokens to GitHub.
 
+### 7. Run the application
+
+```powershell
+py agent.py
+```
+
+Enter a natural-language instruction when prompted.
+
+## Example Requests
+
+```text
+Show me all my EC2 instances
+
+Start EC2 instance i-xxxxxxxxxxxxxxxxx
+
+Stop EC2 instance i-xxxxxxxxxxxxxxxxx
+
+Create one Ubuntu EC2 instance
+```
+
+The application requests confirmation before supported operations are executed.
+
+## Security Considerations
+
+- AWS credentials are configured locally.
+- API keys are retrieved through environment variables.
 - User confirmation is required before supported EC2 operations.
-- AWS credentials are supplied through the local environment.
-- API keys should never be hardcoded or committed.
-- Review every requested AWS operation before confirming it.
+- Basic duplicate-instance protection is implemented for instance creation.
+- The `.gitignore` file excludes virtual environments and sensitive environment files.
+- Review AWS operations before confirming them.
 
 ## Future Improvements
 
-- Add support for additional AWS services.
-- Improve validation and error handling.
-- Add a web-based dashboard.
-- Introduce more advanced agent planning and monitoring.
+- Support additional AWS services such as S3 and Lambda.
+- Improve input validation and error handling.
+- Add a web-based management dashboard.
+- Introduce advanced AI agent planning.
+- Implement enhanced monitoring and logging.
+- Add automated testing.
 
 ## Author
 
-AI and Cloud Engineering Project
+**Vamshi Vallepu**
+
+MSc Software Design – Cloud Native Computing
+
+GitHub: https://github.com/vamshivallepu
