@@ -1,0 +1,12 @@
+
+{
+    "ImageId": "ami-09b36b21bdba133c7",
+    "InstanceType": "t2.micro",
+    "MinCount": 1,
+    "MaxCount": 1,
+    "SubnetId": "subnet-0a0f56cadc794cbe4",
+    "SecurityGroupIds": [
+        "sg-0c64cabf9346c62ac"
+    ],
+    "DryRun": true
+}
